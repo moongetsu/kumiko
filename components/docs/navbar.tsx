@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { MenuIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react"
+import { MenuIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from "lucide-react"
 
 import { Logo } from "@/components/docs/logo"
 import { Search } from "@/components/docs/search"
@@ -30,6 +30,7 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
   const { resolvedTheme, setTheme } = useTheme()
   const pathname = usePathname()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   // false on server and during hydration, true after: avoids platform mismatch.
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -53,7 +54,7 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
   return (
     <header className="sticky top-0 z-30 px-2 pt-2 md:px-4 md:pt-3">
       <div className="mx-auto flex h-12 max-w-[88rem] items-center gap-2 rounded-xl border border-border/70 bg-background/70 px-2 shadow-[0_8px_30px_rgb(0_0_0/0.07)] inset-shadow-[0_1px_0_0_rgb(255_255_255/0.55)] backdrop-blur-2xl backdrop-saturate-[1.8] md:px-3 dark:shadow-[0_8px_30px_rgb(0_0_0/0.45)] dark:inset-shadow-[0_1px_0_0_rgb(255_255_255/0.07)]">
-        {menu && (
+        {menu ? (
           <Button
             variant="ghost"
             size="icon"
@@ -62,6 +63,17 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
             onClick={() => setOpen(true)}
           >
             <MenuIcon />
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileNavOpen}
+            className="sm:hidden"
+            onClick={() => setMobileNavOpen((o) => !o)}
+          >
+            {mobileNavOpen ? <XIcon /> : <MenuIcon />}
           </Button>
         )}
         <Link
@@ -131,6 +143,32 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
           </Button>
         </div>
       </div>
+      {!menu && mobileNavOpen && (
+        <nav
+          aria-label="Mobile"
+          className="mx-auto mt-2 flex max-w-[88rem] flex-col gap-1 rounded-xl border border-border/70 bg-background/95 p-2 text-sm shadow-lg backdrop-blur-2xl sm:hidden"
+        >
+          {links.map((l) => {
+            const active =
+              l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setMobileNavOpen(false)}
+                className={cn(
+                  "flex h-9 items-center rounded-md px-3 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground",
+                  active &&
+                    "bg-foreground/[0.07] text-foreground ring-1 ring-foreground/10 ring-inset"
+                )}
+              >
+                {l.label}
+              </Link>
+            )
+          })}
+        </nav>
+      )}
       <Search open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   )
