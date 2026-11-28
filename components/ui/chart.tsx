@@ -91,9 +91,20 @@ function ChartContainerBase({
   )
 }
 
+const SAFE_CSS_IDENT = /^[a-zA-Z0-9_-]+$/
+const SAFE_CSS_COLOR = /^[a-zA-Z0-9#%(),.\s/+-]+$/
+
+function isSafeCssColor(value: string): boolean {
+  return SAFE_CSS_COLOR.test(value) && !/url\s*\(/i.test(value)
+}
+
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
+  if (!SAFE_CSS_IDENT.test(id)) {
+    return null
+  }
+
   const colorConfig = Object.entries(config).filter(
-    ([, config]) => config.theme ?? config.color
+    ([key, config]) => SAFE_CSS_IDENT.test(key) && (config.theme ?? config.color)
   )
 
   if (!colorConfig.length) {
@@ -112,8 +123,9 @@ ${colorConfig
     const color =
       itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
       itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
+    return color && isSafeCssColor(color) ? `  --color-${key}: ${color};` : null
   })
+  .filter(Boolean)
   .join("\n")}
 }
 `
