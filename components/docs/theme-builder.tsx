@@ -18,6 +18,7 @@ import { MoonIcon, RotateCcwIcon, ShuffleIcon, SunIcon } from "lucide-react"
 import { DemoRender, preloadDemo } from "@/components/docs/demo-render"
 import { Logo } from "@/components/docs/logo"
 import { Button } from "@/components/ui/button"
+import { ColorPicker } from "@/components/ui/color-picker"
 import {
   CodeBlock,
   CodeBlockActions,
@@ -624,27 +625,12 @@ const Control = memo(function Control({
           </SelectContent>
         </Select>
         {custom && (
-          <label
-            title="Pick a custom color"
-            className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-input bg-background transition-colors has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50"
-          >
-            <span
-              aria-hidden
-              className="size-4 rounded-full ring-1 ring-foreground/10"
-              style={{
-                background:
-                  hex ??
-                  "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
-              }}
-            />
-            <input
-              type="color"
-              aria-label={`Custom ${label.toLowerCase()}`}
-              value={hex ?? "#0c8661"}
-              onChange={(e) => set({ [key]: e.target.value })}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
-            />
-          </label>
+          <ColorPicker
+            compact
+            label={`Custom ${label.toLowerCase()}`}
+            value={hex ?? "#0c8661"}
+            onValueChange={(v) => set({ [key]: v })}
+          />
         )}
       </div>
     </div>

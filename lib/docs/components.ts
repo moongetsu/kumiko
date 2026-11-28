@@ -162,6 +162,14 @@ export const components: ComponentEntry[] = [
       "Layout primitives for form fields: labels, descriptions, errors, groups.",
   },
   {
+    slug: "color-picker",
+    title: "Color Picker",
+    group: "controls",
+    visual: true,
+    description:
+      "Color picker with a saturation and brightness area, hue slider, hex field and swatches.",
+  },
+  {
     slug: "file-input",
     title: "File Input",
     group: "controls",

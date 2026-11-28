@@ -455,6 +455,20 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "color-picker",
+      "description": "Color picker with a saturation and brightness area, hue slider, hex field and swatches.",
+      "dependencies": [],
+      "registryDependencies": ["input", "popover", "utils"],
+      "files": [
+        {
+          "path": "components/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "file-input",
       "type": "registry:ui",
       "title": "file-input",

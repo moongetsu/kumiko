@@ -1,0 +1,62 @@
+[
+  {
+    "prop": "value",
+    "type": "string",
+    "default": "-",
+    "description": "Controlled color as #rrggbb or #rgb. Invalid values fall back to black."
+  },
+  {
+    "prop": "defaultValue",
+    "type": "string",
+    "default": "\"#0c8661\"",
+    "description": "Initial color when uncontrolled."
+  },
+  {
+    "prop": "onValueChange",
+    "type": "(hex: string) => void",
+    "default": "-",
+    "description": "Called with the new #rrggbb value while the color changes, including while dragging."
+  },
+  {
+    "prop": "swatches",
+    "type": "string[]",
+    "default": "-",
+    "description": "Preset colors shown as a row of squares in the panel. Invalid entries are skipped."
+  },
+  {
+    "prop": "compact",
+    "type": "boolean",
+    "default": "false",
+    "description": "Shows only the color square in the trigger, without the hex value."
+  },
+  {
+    "prop": "label",
+    "type": "string",
+    "default": "\"Color\"",
+    "description": "Accessible name of the trigger."
+  },
+  {
+    "prop": "name",
+    "type": "string",
+    "default": "-",
+    "description": "Adds a hidden input with this name, so a surrounding form submits the color."
+  },
+  {
+    "prop": "disabled",
+    "type": "boolean",
+    "default": "false",
+    "description": "Disables the trigger."
+  },
+  {
+    "prop": "id",
+    "type": "string",
+    "default": "-",
+    "description": "Id of the trigger button, for a label's htmlFor."
+  },
+  {
+    "prop": "className",
+    "type": "string",
+    "default": "-",
+    "description": "Class names for the trigger button."
+  }
+]

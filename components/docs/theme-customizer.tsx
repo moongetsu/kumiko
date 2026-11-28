@@ -5,6 +5,7 @@ import { useTheme } from "next-themes"
 import { PaletteIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ColorPicker } from "@/components/ui/color-picker"
 import {
   Popover,
   PopoverContent,
@@ -49,21 +50,21 @@ export function ThemeCustomizer() {
       <PopoverContent side="bottom" align="end" sideOffset={8}>
         <p className="font-medium">Editing {mode} mode</p>
         {tokens.map((t) => (
-          <label key={t} className="flex items-center justify-between gap-2">
+          <div key={t} className="flex items-center justify-between gap-2">
             <code className="text-xs">{t}</code>
-            <input
-              type="color"
-              aria-label={`${t} (${mode})`}
+            <ColorPicker
+              compact
+              label={`${t} (${mode})`}
               value={current[mode][t] ?? (mounted ? computedHex(t) : "#808080")}
-              onChange={(e) => {
+              onValueChange={(hex) => {
                 const next = readOverrides()
-                next[mode][t] = e.target.value
+                next[mode][t] = hex
                 writeOverrides(next)
                 applyOverrides(next)
                 refresh()
               }}
             />
-          </label>
+          </div>
         ))}
         <Button
           variant="outline"
