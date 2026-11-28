@@ -329,9 +329,9 @@ export function Builder({ catalog }: { catalog: Catalog }) {
             <Input
               type="number"
               min={240}
-              max={3840}
+              max={7680}
               value={custom}
-              onChange={(e) => setCustom(Math.max(240, Math.min(3840, Number(e.target.value) || 240)))}
+              onChange={(e) => setCustom(Math.max(240, Math.min(7680, Number(e.target.value) || 240)))}
               aria-label="Custom width in pixels"
               className="h-8 w-20 tabular-nums"
             />
