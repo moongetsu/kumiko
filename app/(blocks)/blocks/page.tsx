@@ -82,7 +82,7 @@ export default function Page() {
         })}
       </main>
       <footer className="border-t bg-background/60 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-4 text-sm text-muted-foreground md:px-6">
+        <div className="mx-auto flex min-h-16 max-w-[90rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm text-muted-foreground md:px-6">
           <span>
             Kumiko by{" "}
             <a
@@ -93,7 +93,7 @@ export default function Page() {
               SwiftlyLabs
             </a>
           </span>
-          <nav aria-label="Footer" className="flex gap-5">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/components" className="hover:text-foreground">
               Docs
             </Link>
