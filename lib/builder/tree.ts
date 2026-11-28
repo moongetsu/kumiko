@@ -180,9 +180,40 @@ export function duplicate(root: Node, id: string): [Node, string] {
 // --- URL encoding: deflate-raw + base64url, ids stripped. ---
 const noId = () => undefined as unknown as string
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
+const MAX_DECOMPRESSED_BYTES = 1024 * 1024
+const MAX_DEPTH = 64
+const MAX_NODES = 2000
+
+async function pipe(
+  bytes: Uint8Array,
+  stream: CompressionStream | DecompressionStream,
+  maxBytes = MAX_DECOMPRESSED_BYTES
+) {
   const body = new Blob([bytes as BlobPart]).stream().pipeThrough(stream)
-  return new Uint8Array(await new Response(body).arrayBuffer())
+  const reader = body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        throw new Error("Payload exceeds maximum allowed size")
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
 }
 
 export async function encode(root: Node): Promise<string> {
@@ -200,14 +231,16 @@ export async function encode(root: Node): Promise<string> {
 const IDENT = /^[A-Za-z_$][\w$]*$/
 const PROP_KEY = /^[A-Za-z_$][\w$-]*$/
 
-function validValue(v: unknown): boolean {
-  if (isJsx(v)) return valid(v.$jsx)
-  if (Array.isArray(v)) return v.every(validValue)
-  if (isObject(v)) return Object.values(v).every(validValue)
+function validValue(v: unknown, depth: number, state: { nodes: number }): boolean {
+  if (depth > MAX_DEPTH) return false
+  if (isJsx(v)) return validNode(v.$jsx, depth + 1, state)
+  if (Array.isArray(v)) return v.every((x) => validValue(x, depth + 1, state))
+  if (isObject(v)) return Object.values(v).every((x) => validValue(x, depth + 1, state))
   return true
 }
 
-export function valid(n: unknown): n is Node {
+function validNode(n: unknown, depth: number, state: { nodes: number }): n is Node {
+  if (depth > MAX_DEPTH || ++state.nodes > MAX_NODES) return false
   if (!isObject(n)) return false
   if (typeof n.t === "string") return true
   if (typeof n.n !== "string") return false
@@ -215,9 +248,14 @@ export function valid(n: unknown): n is Node {
     return false
   if (n.p !== undefined) {
     if (!isObject(n.p)) return false
-    for (const [k, v] of Object.entries(n.p)) if (!PROP_KEY.test(k) || !validValue(v)) return false
+    for (const [k, v] of Object.entries(n.p))
+      if (!PROP_KEY.test(k) || !validValue(v, depth + 1, state)) return false
   }
-  return n.c === undefined || (Array.isArray(n.c) && n.c.every(valid))
+  return n.c === undefined || (Array.isArray(n.c) && n.c.every((child) => validNode(child, depth + 1, state)))
+}
+
+export function valid(n: unknown): n is Node {
+  return validNode(n, 0, { nodes: 0 })
 }
 
 // "broken": not a design (cut short or mangled). "unsafe": a design that
