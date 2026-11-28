@@ -685,14 +685,18 @@ const Gallery = memo(function Gallery({
   return (
     <main className="@container relative flex min-w-0 flex-1 flex-col gap-10 p-4 md:p-6 lg:overflow-y-auto">
       {sections.map((s) => (
-        <section key={s.id} aria-labelledby={`group-${s.id}`}>
+        <section
+          key={s.id}
+          aria-labelledby={`group-${s.id}`}
+          className="mx-auto w-full max-w-[120rem]"
+        >
           <h2
             id={`group-${s.id}`}
             className="mb-4 text-lg font-semibold tracking-tight"
           >
             {s.title}
           </h2>
-          <div className="columns-1 gap-4 @3xl:columns-2 @6xl:columns-3">
+          <div className="columns-1 gap-4 @3xl:columns-2 @6xl:columns-3 @7xl:columns-4">
             {tiles
               .filter((t) => t.group === s.id)
               .map((t) => (
