@@ -8,7 +8,7 @@ import {
 
 export default function Demo() {
   return (
-    <Carousel className="mx-12 w-full max-w-xs">
+    <Carousel className="w-56">
       <CarouselContent>
         {[1, 2, 3, 4, 5].map((n) => (
           <CarouselItem key={n}>
