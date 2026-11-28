@@ -6,7 +6,6 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server"
 import { icons } from "lucide-react"
-import * as recharts from "recharts"
 import * as z from "zod"
 
 import { getCatalog, getPresets } from "@/lib/builder/catalog"
@@ -36,6 +35,18 @@ const FORMAT = `A page is one JSON node tree. A node is one of:
 Props are JSON. A prop that takes JSX (for example render) is { "$jsx": node }. Style with Tailwind in className.
 Plain elements take only className, style, id, role, title, alt, src, href, target, rel, type, width, height, aria-* and data-*. No event handlers.
 The root is usually { "n": "div", "p": { "className": "flex min-h-svh flex-col gap-6 p-6" }, "c": [...] }. Ids are optional.`
+
+const RECHARTS_EXPORTS = new Set([
+  "Area", "AreaChart", "Bar", "BarChart", "Brush", "CartesianAxis", "CartesianGrid",
+  "Cell", "ComposedChart", "Cross", "Curve", "Customized", "DefaultLegendContent",
+  "DefaultTooltipContent", "Dot", "ErrorBar", "Funnel", "FunnelChart", "Label",
+  "LabelList", "Layer", "Legend", "Line", "LineChart", "Pie", "PieChart",
+  "PolarAngleAxis", "PolarGrid", "PolarRadiusAxis", "Polygon", "Radar", "RadarChart",
+  "RadialBar", "RadialBarChart", "Rectangle", "ReferenceArea", "ReferenceDot",
+  "ReferenceLine", "ResponsiveContainer", "Sankey", "Scatter", "ScatterChart",
+  "Sector", "SunburstChart", "Surface", "Symbols", "Text", "Tooltip", "Trapezoid",
+  "Treemap", "XAxis", "YAxis", "ZAxis",
+])
 
 const sourceNames = new Set([...components.map((c) => c.slug), ...blocks.map((b) => b.name)])
 const safe = <T,>(f: () => T): T | undefined => {
@@ -69,7 +80,7 @@ function unknownNames(root: Node): string[] {
       !Object.hasOwn(icons, n.n!.replace(/^Lucide|Icon$/g, ""))
     )
       out.add(`icon ${n.n}`)
-    else if (n.m === CHARTS && !Object.hasOwn(recharts, n.n!))
+    else if (n.m === CHARTS && !RECHARTS_EXPORTS.has(n.n!))
       out.add(`chart ${n.n}`)
     walkValue(n.p)
     n.c?.forEach(walk)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { DemoRender } from "@/components/docs/demo-render"
@@ -18,6 +18,8 @@ const PREVIEW_SCALE: Record<string, string> = {
   questionnaire: "scale-[0.6]",
 }
 
+const PROGRESS_STEPS = [25, 65, 90, 45]
+
 // A real, working copy of a component's default demo, shown inside a card.
 //
 // It is inert (not clickable, not focusable, hidden from assistive tech) until
@@ -27,6 +29,18 @@ const PREVIEW_SCALE: Record<string, string> = {
 export function CardPreview({ slug, href }: { slug: string; href: string }) {
   const router = useRouter()
   const [live, setLive] = useState(false)
+  const [progressStep, setProgressStep] = useState(1)
+
+  useEffect(() => {
+    if (slug !== "progress") return
+    const id = setInterval(() => {
+      setProgressStep((s) => (s + 1) % PROGRESS_STEPS.length)
+    }, 1400)
+    return () => clearInterval(id)
+  }, [slug])
+
+  const demoProps =
+    slug === "progress" ? { value: PROGRESS_STEPS[progressStep] } : undefined
 
   return (
     // The empty space around the demo opens the page, so the whole card still
@@ -65,7 +79,7 @@ export function CardPreview({ slug, href }: { slug: string; href: string }) {
         aria-hidden={!live}
         className={`m-auto origin-center cursor-auto ${PREVIEW_SCALE[slug] ?? "scale-75"}`}
       >
-        <DemoRender slug={slug} demo="default" />
+        <DemoRender slug={slug} demo="default" props={demoProps} />
       </div>
     </div>
   )
