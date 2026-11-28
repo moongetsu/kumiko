@@ -12,6 +12,12 @@ const OPEN_POPUP =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"]'
 const OPEN_TRIGGER = '[aria-expanded="true"]'
 
+const PREVIEW_SCALE: Record<string, string> = {
+  badge: "scale-125",
+  spinner: "scale-150",
+  questionnaire: "scale-[0.6]",
+}
+
 // A real, working copy of a component's default demo, shown inside a card.
 //
 // It is inert (not clickable, not focusable, hidden from assistive tech) until
@@ -41,6 +47,14 @@ export function CardPreview({ slug, href }: { slug: string; href: string }) {
           setLive(false)
       }}
       onClick={(e) => {
+        const target = e.target as HTMLElement | null
+        if (
+          target?.closest('input[type="file"]') ||
+          target?.closest("label")?.querySelector('input[type="file"]')
+        ) {
+          e.preventDefault()
+          return
+        }
         if (e.target === e.currentTarget) router.push(href)
       }}
       className="flex aspect-[4/3] cursor-pointer overflow-hidden rounded-lg bg-background/80"
@@ -49,7 +63,7 @@ export function CardPreview({ slug, href }: { slug: string; href: string }) {
       <div
         inert={!live}
         aria-hidden={!live}
-        className="m-auto origin-center scale-75 cursor-auto"
+        className={`m-auto origin-center cursor-auto ${PREVIEW_SCALE[slug] ?? "scale-75"}`}
       >
         <DemoRender slug={slug} demo="default" />
       </div>
