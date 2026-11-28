@@ -368,6 +368,9 @@ function getHighlighter() {
     ],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
+  }).catch((err) => {
+    highlighter = undefined
+    throw err
   })
 
   return highlighter
