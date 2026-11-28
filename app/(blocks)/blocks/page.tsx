@@ -63,7 +63,7 @@ export default function Page() {
                     src={`/view/${b.name}`}
                     title={b.title}
                     loading="lazy"
-                    className="h-[720px] w-full rounded-xl border bg-background"
+                    className="h-[min(720px,calc(100svh-12rem))] min-h-[420px] w-full rounded-xl border bg-background"
                   />
                 </TabsContent>
                 <TabsContent value="code" className="flex flex-col gap-4">
