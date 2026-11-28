@@ -6,6 +6,7 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server"
 import { icons } from "lucide-react"
+import * as recharts from "recharts"
 import * as z from "zod"
 
 import { getCatalog, getPresets } from "@/lib/builder/catalog"
@@ -13,6 +14,7 @@ import { blocks, getBlock } from "@/lib/docs/blocks"
 import { components } from "@/lib/docs/components"
 import { listExamples, readDemoSource, readProps, readRegistryItem } from "@/lib/docs/source"
 import {
+  CHARTS,
   ICONS,
   REGISTRY,
   UI,
@@ -61,8 +63,14 @@ function unknownNames(root: Node): string[] {
       const names = parts.get(n.m)
       if (!names) out.add(`module ${n.m}`)
       else if (!names.has(n.n!)) out.add(`${n.n} in ${n.m} (has ${[...names].join(", ")})`)
-    } else if (n.m === ICONS && !(n.n! in icons) && !(n.n!.replace(/^Lucide|Icon$/g, "") in icons))
+    } else if (
+      n.m === ICONS &&
+      !Object.hasOwn(icons, n.n!) &&
+      !Object.hasOwn(icons, n.n!.replace(/^Lucide|Icon$/g, ""))
+    )
       out.add(`icon ${n.n}`)
+    else if (n.m === CHARTS && !Object.hasOwn(recharts, n.n!))
+      out.add(`chart ${n.n}`)
     walkValue(n.p)
     n.c?.forEach(walk)
   }
