@@ -197,16 +197,50 @@ export function Frame() {
   useEffect(() => {
     if (!edit) return
     let raf = 0
-    const tick = () => {
+    const ro = new ResizeObserver(() => schedule())
+    let observedSel: Element | null = null
+    let observedHover: Element | null = null
+
+    const measure = () => {
+      raf = 0
+      const selEl = selected ? document.querySelector(sel(selected)) : null
+      const hoverEl = hover && hover !== selected ? document.querySelector(sel(hover)) : null
+
+      if (selEl !== observedSel) {
+        if (observedSel) ro.unobserve(observedSel)
+        if (selEl) ro.observe(selEl)
+        observedSel = selEl
+      }
+      if (hoverEl !== observedHover) {
+        if (observedHover) ro.unobserve(observedHover)
+        if (hoverEl) ro.observe(hoverEl)
+        observedHover = hoverEl
+      }
+
       const next = {
-        sel: selected ? rect(document.querySelector(sel(selected))) : null,
-        hover: hover && hover !== selected ? rect(document.querySelector(sel(hover))) : null,
+        sel: rect(selEl),
+        hover: rect(hoverEl),
       }
       setBoxes((b) => (same(b.sel, next.sel) && same(b.hover, next.hover) ? b : next))
-      raf = requestAnimationFrame(tick)
     }
-    tick()
-    return () => cancelAnimationFrame(raf)
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+
+    const mo = new MutationObserver(schedule)
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true })
+    window.addEventListener("scroll", schedule, { capture: true, passive: true })
+    window.addEventListener("resize", schedule, { passive: true })
+    measure()
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      ro.disconnect()
+      mo.disconnect()
+      window.removeEventListener("scroll", schedule, true)
+      window.removeEventListener("resize", schedule)
+    }
   }, [edit, selected, hover])
 
   if (!state)
