@@ -14,6 +14,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       aria-label="Toggle theme"
+      className="bg-card/70 shadow-none backdrop-blur-md"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       {/* Both icons render; CSS picks one, so SSR and client agree. */}

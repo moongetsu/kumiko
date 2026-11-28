@@ -1,0 +1,86 @@
+[
+  {
+    "prop": "variant",
+    "type": "\"field\" | \"dropzone\" | \"button\" | \"image\"",
+    "default": "\"field\"",
+    "description": "Design. field is an input-like row, dropzone is a drag-and-drop area with a file list, button is a button with the file name beside it, image is a square tile that previews the picked image (single file)."
+  },
+  {
+    "prop": "multiple",
+    "type": "boolean",
+    "default": "false",
+    "description": "Allows several files. New picks and drops are added to the list. Ignored by the image variant."
+  },
+  {
+    "prop": "accept",
+    "type": "string",
+    "default": "-",
+    "description": "Accepted types, like the native attribute: extensions (.pdf), MIME types (image/png) or wildcards (image/*). Also applied to dropped files."
+  },
+  {
+    "prop": "maxSize",
+    "type": "number",
+    "default": "-",
+    "description": "Largest allowed file, in bytes."
+  },
+  {
+    "prop": "maxFiles",
+    "type": "number",
+    "default": "-",
+    "description": "Most files allowed when multiple is set. Extra files are refused."
+  },
+  {
+    "prop": "value",
+    "type": "File[]",
+    "default": "-",
+    "description": "Controlled files."
+  },
+  {
+    "prop": "onValueChange",
+    "type": "(files: File[]) => void",
+    "default": "-",
+    "description": "Called when the list changes: files added, removed or cleared."
+  },
+  {
+    "prop": "onReject",
+    "type": "(rejections: FileRejection[]) => void",
+    "default": "-",
+    "description": "Called with the refused files. Each has file, reason (\"type\", \"size\" or \"count\") and a message. The messages also show under the control."
+  },
+  {
+    "prop": "label",
+    "type": "ReactNode",
+    "default": "-",
+    "description": "Text of the picker: the button text or the drop-zone title."
+  },
+  {
+    "prop": "description",
+    "type": "ReactNode",
+    "default": "-",
+    "description": "Hint line, for example the accepted types and size. Linked to the input with aria-describedby."
+  },
+  {
+    "prop": "disabled",
+    "type": "boolean",
+    "default": "false",
+    "description": "Disables the control."
+  },
+  {
+    "prop": "aria-invalid",
+    "type": "boolean",
+    "default": "-",
+    "description": "Applies the destructive error styling."
+  },
+  {
+    "prop": "animated",
+    "type": "boolean",
+    "default": "-",
+    "description": "Turns this component's animations on or off. Unset inherits from the nearest <Animations> wrapper (on by default)."
+  },
+  {
+    "prop": "...props",
+    "type": "ComponentProps<\"input\">",
+    "default": "-",
+    "description": "Other native input attributes (name, required, id) go to the file input. The files are kept in sync with it, so a surrounding form submits exactly the files shown."
+  }
+]

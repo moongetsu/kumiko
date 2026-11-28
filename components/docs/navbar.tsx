@@ -51,8 +51,8 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
   }, [])
 
   return (
-    <header className="sticky top-0 z-30 bg-background">
-      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-3 md:h-17 md:px-5">
+    <header className="sticky top-0 z-30 px-2 pt-2 md:px-4 md:pt-3">
+      <div className="mx-auto flex h-12 max-w-[88rem] items-center gap-2 rounded-xl border border-border/70 bg-background/70 px-2 shadow-[0_8px_30px_rgb(0_0_0/0.07)] inset-shadow-[0_1px_0_0_rgb(255_255_255/0.55)] backdrop-blur-2xl backdrop-saturate-[1.8] md:px-3 dark:shadow-[0_8px_30px_rgb(0_0_0/0.45)] dark:inset-shadow-[0_1px_0_0_rgb(255_255_255/0.07)]">
         {menu && (
           <Button
             variant="ghost"
@@ -84,8 +84,9 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-8 items-center rounded-md px-3 text-neutral-700 transition-colors hover:text-black dark:text-neutral-200 dark:hover:text-white",
-                  active && "text-black dark:text-white",
+                  "inline-flex h-8 items-center rounded-md px-3 text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+                  active &&
+                    "bg-foreground/[0.07] text-foreground ring-1 ring-foreground/10 ring-inset",
                   l.wide && "hidden lg:inline-flex"
                 )}
               >
@@ -99,10 +100,11 @@ export function Navbar({ menu = false }: { menu?: boolean }) {
             type="button"
             aria-label="Search components"
             onClick={() => setSearchOpen(true)}
-            className="mr-1 hidden h-8 w-56 items-center gap-2 rounded-md bg-accent pr-1.5 pl-3 text-sm text-muted-foreground transition-colors hover:bg-accent/70 md:flex xl:w-64"
+            className="mr-1 hidden h-8 w-56 items-center gap-2 rounded-md bg-muted/60 pr-1.5 pl-3 text-sm text-muted-foreground ring-1 ring-foreground/10 transition-colors outline-none ring-inset hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 md:flex xl:w-64"
           >
-            <span>Search...</span>
-            <kbd className="ml-auto rounded-[4px] border bg-background px-1.5 py-0.5 font-sans text-[0.625rem] leading-none">
+            <SearchIcon className="size-3.5" />
+            <span>Search components...</span>
+            <kbd className="ml-auto rounded-[4px] border bg-background/80 px-2 py-0.5 font-sans text-[0.625rem] leading-none">
               {isMac ? "⌘ K" : "Ctrl K"}
             </kbd>
           </button>

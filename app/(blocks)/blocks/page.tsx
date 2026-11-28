@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ExternalLinkIcon } from "lucide-react"
 
+import { Ambient } from "@/components/docs/ambient"
 import { ButtonLink } from "@/components/docs/button-link"
 import { CodeView } from "@/components/docs/code-view"
 import { Navbar } from "@/components/docs/navbar"
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <Ambient />
       <Navbar />
       <main className="mx-auto flex max-w-[90rem] flex-col gap-16 px-4 py-12 md:px-6">
         <header className="flex flex-col gap-2">
@@ -79,7 +81,7 @@ export default function Page() {
           )
         })}
       </main>
-      <footer className="border-t">
+      <footer className="border-t bg-background/60 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-4 text-sm text-muted-foreground md:px-6">
           <span>
             Kumiko by{" "}

@@ -1,7 +1,9 @@
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { Ambient } from "@/components/docs/ambient"
 import { ButtonLink } from "@/components/docs/button-link"
+import { EntryPaths } from "@/components/docs/entry-paths"
 import { Words } from "@/components/docs/hero-fx"
 import { Intro } from "@/components/docs/intro"
 import { Logo } from "@/components/docs/logo"
@@ -21,6 +23,7 @@ export default function Page() {
   return (
     <>
       <Intro />
+      <Ambient />
       <Navbar />
       <main className="mx-auto flex max-w-6xl flex-col items-center px-4 md:px-6">
         <section className="relative flex w-full min-w-0 flex-col items-center gap-6 py-20 text-center md:py-28">
@@ -47,7 +50,7 @@ export default function Page() {
             <ButtonLink
               href="/components/accordion"
               size="lg"
-              className="rounded-full px-5"
+              className="px-5"
             >
               Get started
               <ArrowRightIcon />
@@ -56,12 +59,16 @@ export default function Page() {
               href="/components"
               variant="outline"
               size="lg"
-              className="rounded-full px-5"
+              className="px-5"
             >
               Browse components
             </ButtonLink>
           </Rise>
         </section>
+
+        <Rise scroll className="w-full min-w-0 pb-24">
+          <EntryPaths />
+        </Rise>
 
         <section className="flex w-full flex-col items-center gap-10 pb-24">
           <Rise scroll className="flex flex-col items-center gap-3 text-center">
@@ -80,13 +87,13 @@ export default function Page() {
               </Rise>
             ))}
           </div>
-          <ButtonLink href="/components" variant="ghost" className="rounded-full">
+          <ButtonLink href="/components" variant="ghost">
             See all {components.length} components
             <ArrowRightIcon />
           </ButtonLink>
         </section>
       </main>
-      <footer className="border-t">
+      <footer className="border-t bg-background/60 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 text-sm text-muted-foreground md:px-6">
           <span>
             Kumiko by{" "}

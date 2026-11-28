@@ -78,16 +78,21 @@ export const softSpring: Transition = {
   damping: 32,
 }
 
-export const fast: Transition = { duration: 0.2, ease: "easeOut" }
+// Snappy spring with a touch of overshoot, like iOS. Opacity stays a short
+// tween so a spring never pushes it past 1.
+export const fast: Transition = {
+  default: { type: "spring", stiffness: 520, damping: 33 },
+  opacity: { duration: 0.15, ease: "easeOut" },
+}
 
 // Overlay popups (popover, menus, tooltip, select, hover-card).
 export const popup: Variants = {
-  hidden: { opacity: 0, scale: 0.98, y: -2 },
+  hidden: { opacity: 0, scale: 0.94, y: -2 },
   visible: { opacity: 1, scale: 1, y: 0 },
 }
 
 // Tap/hover feedback for pressable things.
-export const press = { whileTap: { scale: 0.98 } }
+export const press = { whileTap: { scale: 0.97 } }
 export const usePress = () => useGestures(press)
 
 // Scale + fade that slides in from the side the popup opens toward, like the
@@ -105,7 +110,7 @@ export function popFrom(
   }[side]
 
   return {
-    hidden: { opacity: 0, scale: 0.98, ...from },
+    hidden: { opacity: 0, scale: 0.94, ...from },
     visible: { opacity: 1, scale: 1, x: 0, y: 0 },
   }
 }

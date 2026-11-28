@@ -12,9 +12,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border-[color-mix(in_oklch,var(--brand,var(--primary)),black_18%)] bg-[color-mix(in_oklch,var(--brand,var(--primary)),white_4%)] text-[var(--brand-foreground,var(--primary-foreground))] shadow-xs hover:bg-[color-mix(in_oklch,var(--brand,var(--primary)),black_8%)]",
+          "border-[color-mix(in_oklch,var(--brand,var(--primary)),black_18%)] bg-[color-mix(in_oklch,var(--brand,var(--primary)),white_4%)] text-[var(--brand-foreground,var(--primary-foreground))] shadow-[inset_0_1px_0_0_rgb(255_255_255/0.18),0_1px_2px_0_rgb(0_0_0/0.1)] hover:bg-[color-mix(in_oklch,var(--brand,var(--primary)),black_8%)]",
         outline:
-          "border-border bg-background shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-border bg-background/60 shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

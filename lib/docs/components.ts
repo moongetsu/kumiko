@@ -162,6 +162,14 @@ export const components: ComponentEntry[] = [
       "Layout primitives for form fields: labels, descriptions, errors, groups.",
   },
   {
+    slug: "file-input",
+    title: "File Input",
+    group: "controls",
+    visual: true,
+    description:
+      "File picker in four designs: field, drop zone, button and image, with validation.",
+  },
+  {
     slug: "input",
     title: "Input",
     group: "controls",

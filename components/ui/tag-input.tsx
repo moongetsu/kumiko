@@ -163,7 +163,7 @@ function TagInput({
         data-slot="tag-input"
         onClick={() => inputRef.current?.focus()}
         className={cn(
-          "flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-lg border border-input bg-background bg-clip-padding p-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-disabled:pointer-events-none has-disabled:opacity-50 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40"
+          "flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-lg border border-input bg-background/60 bg-clip-padding p-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-disabled:pointer-events-none has-disabled:opacity-50 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40"
         )}
       >
         <AnimatePresence initial={false}>

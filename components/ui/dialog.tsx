@@ -35,7 +35,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:fade-in-0 data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/20 dark:bg-black/40 duration-100 supports-backdrop-filter:backdrop-blur-sm data-open:fade-in-0 data-closed:fade-out-0",
         animated && "data-open:animate-in data-closed:animate-out",
         className
       )}
@@ -60,7 +60,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:fade-in-0 data-open:zoom-in-98 data-closed:fade-out-0 data-closed:zoom-out-98",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover/80 backdrop-blur-3xl backdrop-saturate-[1.8] p-4 text-sm text-popover-foreground shadow-[0_24px_80px_-12px_rgb(0_0_0/0.28)] dark:shadow-[0_24px_80px_-12px_rgb(0_0_0/0.7)] ring-1 ring-foreground/10 inset-shadow-[0_1px_0_0_rgb(255_255_255/0.55)] dark:inset-shadow-[0_1px_0_0_rgb(255_255_255/0.07)] duration-100 outline-none sm:max-w-sm data-open:fade-in-0 data-open:zoom-in-98 data-closed:fade-out-0 data-closed:zoom-out-98",
           animated && "data-open:animate-in data-closed:animate-out",
           className
         )}

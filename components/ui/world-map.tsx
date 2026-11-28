@@ -182,7 +182,7 @@ export function WorldMap({
       </svg>
       {tip && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-md"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] rounded-md border bg-popover/75 backdrop-blur-2xl backdrop-saturate-[1.8] px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-md"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.text}
@@ -370,7 +370,7 @@ export function Globe({
       </svg>
       {tip && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-md"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] rounded-md border bg-popover/75 backdrop-blur-2xl backdrop-saturate-[1.8] px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-md"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.text}

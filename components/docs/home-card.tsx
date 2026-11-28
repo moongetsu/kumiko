@@ -8,17 +8,17 @@ import type { ComponentEntry } from "@/lib/docs/types"
 // <button> and <input>, which are invalid inside an <a>.
 export function HomeCard({ entry }: { entry: ComponentEntry }) {
   return (
-    <div className="group relative flex flex-col rounded-2xl bg-accent p-1.5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <div className="group relative flex flex-col rounded-xl border bg-card/50 p-1.5 backdrop-blur-xl transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-black/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <Link
         href={`/components/${entry.slug}`}
         aria-label={entry.title}
-        className="absolute inset-0 z-10 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="absolute inset-0 z-10 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       />
       {entry.visual ? (
         <div
           aria-hidden
           inert
-          className="pointer-events-none flex aspect-[4/3] overflow-hidden rounded-lg bg-background"
+          className="pointer-events-none flex aspect-[4/3] overflow-hidden rounded-lg bg-background/80"
         >
           {/* m-auto centres short demos; tall ones overflow at the bottom, not both ends */}
           <div className="m-auto origin-center scale-75">
@@ -26,7 +26,7 @@ export function HomeCard({ entry }: { entry: ComponentEntry }) {
           </div>
         </div>
       ) : (
-        <p className="flex aspect-[4/3] items-center justify-center rounded-lg bg-background px-6 text-center text-sm text-muted-foreground">
+        <p className="flex aspect-[4/3] items-center justify-center rounded-lg bg-background/80 px-6 text-center text-sm text-muted-foreground">
           {entry.description}
         </p>
       )}

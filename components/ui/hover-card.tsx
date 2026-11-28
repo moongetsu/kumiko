@@ -77,7 +77,7 @@ function HoverCardContent({
               }
               data-slot="hover-card-content"
               className={cn(
-                "z-50 w-64 origin-(--transform-origin) rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+                "z-50 w-64 origin-(--transform-origin) rounded-lg bg-popover/75 backdrop-blur-2xl backdrop-saturate-[1.8] p-2.5 text-sm text-popover-foreground shadow-[0_10px_40px_-8px_rgb(0_0_0/0.18),0_2px_8px_rgb(0_0_0/0.06)] dark:shadow-[0_10px_40px_-8px_rgb(0_0_0/0.6)] ring-1 ring-foreground/10 inset-shadow-[0_1px_0_0_rgb(255_255_255/0.55)] dark:inset-shadow-[0_1px_0_0_rgb(255_255_255/0.07)] outline-hidden",
                 className
               )}
               {...props}

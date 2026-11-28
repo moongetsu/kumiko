@@ -11,7 +11,7 @@ const runners = {
 // shadcn CLI command, one tab per package manager.
 export function PmCommand({ args }: { args: string }) {
   return (
-    <Tabs defaultValue="npm" className="gap-0 overflow-hidden rounded-xl border bg-muted/40">
+    <Tabs defaultValue="npm" className="gap-0 overflow-hidden rounded-lg border bg-card/60 backdrop-blur-xl">
       <TabsList variant="line" className="h-10 w-full justify-start border-b px-2">
         {Object.keys(runners).map((pm) => (
           <TabsTrigger key={pm} value={pm} className="flex-none px-3">

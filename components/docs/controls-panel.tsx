@@ -153,7 +153,7 @@ export function ControlsPanel({
       />
     ))
   return (
-    <div className="flex size-full flex-col gap-3 overflow-y-auto rounded-lg bg-background p-3">
+    <div className="flex size-full flex-col gap-3 overflow-y-auto rounded-xl bg-background/80 p-3">
       {isGrouped(controls)
         ? Object.entries(controls).map(([group, flat]) => (
             <section key={group} className="flex flex-col gap-3">

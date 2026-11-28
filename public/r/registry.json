@@ -455,6 +455,20 @@
       ]
     },
     {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "file-input",
+      "description": "File picker in four designs: field, drop zone, button and image, with validation.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["button", "motion", "utils"],
+      "files": [
+        {
+          "path": "components/ui/file-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "hover-card",
       "type": "registry:ui",
       "title": "hover-card",
@@ -1039,13 +1053,14 @@
       "registryDependencies": [
         "avatar",
         "button",
-        "card",
         "command",
         "dropdown-menu",
         "kbd",
         "separator",
         "sidebar",
-        "skeleton"
+        "skeleton",
+        "spinner",
+        "toggle-group"
       ],
       "files": [
         {
@@ -1104,15 +1119,12 @@
       "dependencies": ["lucide-react", "recharts"],
       "registryDependencies": [
         "avatar",
-        "badge",
         "button",
-        "card",
         "chart",
         "input-group",
         "progress",
-        "select",
         "table",
-        "tabs"
+        "toggle-group"
       ],
       "files": [
         {
@@ -1136,13 +1148,11 @@
       "dependencies": ["lucide-react", "recharts"],
       "registryDependencies": [
         "avatar",
-        "badge",
-        "card",
         "chart",
         "input-group",
         "sidebar",
         "table",
-        "tabs"
+        "toggle-group"
       ],
       "files": [
         {
@@ -1167,6 +1177,7 @@
       "registryDependencies": [
         "avatar",
         "badge",
+        "breadcrumb",
         "button",
         "progress",
         "separator",
@@ -1192,13 +1203,7 @@
       "title": "Sign in",
       "description": "Centered sign-in card with Google, Microsoft and GitHub, single sign-on, email and password, remember me and passkey.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": [
-        "button",
-        "checkbox",
-        "field",
-        "input",
-        "input-group"
-      ],
+      "registryDependencies": ["button", "card", "checkbox", "field", "input"],
       "files": [
         {
           "path": "components/docs/logo.tsx",
@@ -1224,13 +1229,7 @@
       "title": "Sign up",
       "description": "Split layout with a testimonial panel, social sign-up, work email and a live password strength checklist.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": [
-        "button",
-        "checkbox",
-        "field",
-        "input",
-        "progress"
-      ],
+      "registryDependencies": ["button", "card", "checkbox", "field", "input"],
       "files": [
         {
           "path": "components/docs/logo.tsx",
@@ -1256,7 +1255,7 @@
       "title": "Single sign-on flow",
       "description": "Email-first sign-in that detects SSO domains, with passkey and a one-time code step.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["button", "field", "input", "input-otp"],
+      "registryDependencies": ["button", "card", "field", "input", "input-otp"],
       "files": [
         {
           "path": "components/docs/logo.tsx",

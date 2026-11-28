@@ -36,6 +36,12 @@
     "description": "Disables the input."
   },
   {
+    "prop": "InputOTP variant",
+    "type": "\"joined\" | \"separate\" | \"underline\" | \"filled\"",
+    "default": "\"joined\"",
+    "description": "Look of the slots. joined is one bordered strip, separate puts each digit in its own square, underline draws a line under each digit, filled uses borderless grey squares."
+  },
+  {
     "prop": "InputOTP containerClassName",
     "type": "string",
     "default": "-",

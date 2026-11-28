@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { TextAlignStartIcon } from "lucide-react"
+import { ArrowUpIcon, TextAlignStartIcon } from "lucide-react"
 
 import { AnimatedNav, NavItem, NavTitle } from "@/components/docs/animated-nav"
 
@@ -46,6 +46,14 @@ export function Toc({ items }: { items: { id: string; title: string }[] }) {
           ))}
         </div>
       </AnimatedNav>
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0 })}
+        className="mt-4 ml-2 flex items-center gap-1.5 rounded-md py-1 pl-4 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <ArrowUpIcon className="size-3.5" />
+        Back to top
+      </button>
     </nav>
   )
 }

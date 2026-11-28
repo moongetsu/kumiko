@@ -18,6 +18,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { cn } from "@/lib/utils"
 import {
   product,
   type orgs as sampleOrgs,
@@ -43,7 +44,7 @@ export function OrgSwitcher({ orgs }: { orgs: typeof sampleOrgs }) {
               />
             }
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-card">
               <product.logo className="size-5" />
             </span>
             <span className="grid flex-1 text-left leading-tight">
@@ -63,23 +64,45 @@ export function OrgSwitcher({ orgs }: { orgs: typeof sampleOrgs }) {
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel>Organizations</DropdownMenuLabel>
-              {orgs.map((org) => (
-                <DropdownMenuItem
-                  key={org.name}
-                  onClick={() => setActive(org)}
-                  className="gap-2"
-                >
-                  <span className="flex-1 truncate font-mono">{org.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {org.plan}
-                  </span>
-                  {org.name === active.name && <CheckIcon />}
-                </DropdownMenuItem>
-              ))}
+              {orgs.map((org) => {
+                const current = org.name === active.name
+                return (
+                  <DropdownMenuItem
+                    key={org.name}
+                    onClick={() => setActive(org)}
+                    className="gap-2.5"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs uppercase",
+                        current
+                          ? "border-transparent bg-[var(--brand,var(--primary))] text-[var(--brand-foreground,var(--primary-foreground))]!"
+                          : "bg-card text-muted-foreground"
+                      )}
+                    >
+                      {org.name[0]}
+                    </span>
+                    <span className="flex-1 truncate font-mono">{org.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {org.plan}
+                    </span>
+                    <CheckIcon
+                      className={cn(!current && "invisible")}
+                      aria-hidden={!current}
+                    />
+                  </DropdownMenuItem>
+                )
+              })}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2">
-              <PlusIcon />
+            <DropdownMenuItem className="gap-2.5">
+              <span
+                aria-hidden
+                className="flex size-6 shrink-0 items-center justify-center rounded-md border border-dashed text-muted-foreground"
+              >
+                <PlusIcon />
+              </span>
               Add organization
             </DropdownMenuItem>
           </DropdownMenuContent>

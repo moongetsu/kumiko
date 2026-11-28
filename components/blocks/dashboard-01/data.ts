@@ -27,6 +27,8 @@ export type NavItem = {
   icon: LucideIcon
   active?: boolean
   badge?: string
+  // How loud the badge is: "critical" is a filled square, "warning" a hollow one.
+  tone?: "critical" | "warning"
 }
 
 export type NavGroup = { label?: string; items: NavItem[] }
@@ -61,8 +63,20 @@ export const navGroups: NavGroup[] = [
   {
     items: [
       { title: "Overview", url: "#", icon: LayoutGridIcon, active: true },
-      { title: "Nodes", url: "#", icon: ServerIcon, badge: "4 offline" },
-      { title: "Apps", url: "#", icon: PackageIcon, badge: "2 degraded" },
+      {
+        title: "Nodes",
+        url: "#",
+        icon: ServerIcon,
+        badge: "4 offline",
+        tone: "critical",
+      },
+      {
+        title: "Apps",
+        url: "#",
+        icon: PackageIcon,
+        badge: "2 degraded",
+        tone: "warning",
+      },
       { title: "Terminal", url: "#", icon: TerminalIcon },
     ],
   },
@@ -82,6 +96,13 @@ export const navGroups: NavGroup[] = [
       { title: "Audit log", url: "#", icon: HistoryIcon },
     ],
   },
+]
+
+// Summary strip on the overview. Values load in; the page shows skeletons.
+export const stats: { label: string; hint: string }[] = [
+  { label: "Nodes", hint: "Online across 3 regions" },
+  { label: "Apps", hint: "Running and healthy" },
+  { label: "Requests", hint: "Per minute, last 24 hours" },
 ]
 
 export const settingsItem: NavItem = {

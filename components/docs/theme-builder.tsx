@@ -187,7 +187,7 @@ function oklchToHex(L: number, C: number, H: number) {
 // Presets generated from the brand color (mirrors --brand in app/globals.css):
 // the brand as primary, paired with chart colors at classic hue harmonies.
 // `tinted` uses the base color nearest the brand hue instead of neutral.
-const BRAND = "#0c8661"
+const BRAND = "#3a7d68"
 const [BL, BC, BH] = hexToOklch(BRAND)
 const spin = (deg: number, L = BL) => oklchToHex(L, BC, (BH + deg) % 360)
 const PRESETS = [

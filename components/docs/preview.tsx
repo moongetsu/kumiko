@@ -13,7 +13,7 @@ import { Animations } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const toolButton =
-  "flex size-8 items-center justify-center rounded-lg bg-accent text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:text-foreground"
+  "flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-foreground/10 backdrop-blur-md transition-colors outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:text-foreground"
 
 // Live preview on top (with optional controls panel), source below
 // (collapsed until "View code"). Layout follows animate-ui.
@@ -34,9 +34,9 @@ export function Preview({
   const [open, setOpen] = useState(true)
   const [animated, setAnimated] = useState(true)
   return (
-    <div className="flex flex-col gap-1 rounded-xl bg-accent p-1">
+    <div className="flex flex-col gap-1 rounded-xl border bg-card/50 p-1 backdrop-blur-xl">
       <div className="flex flex-col md:flex-row">
-        <div className="relative flex min-h-[400px] min-w-0 flex-1 items-center justify-center rounded-lg bg-background px-6 py-16 sm:px-10">
+        <div className="relative flex min-h-[400px] min-w-0 flex-1 items-center justify-center rounded-lg bg-background/80 px-6 py-16 sm:px-10">
           <div className="absolute top-3 right-3 flex gap-1">
             {controls && (
               <button
@@ -98,7 +98,7 @@ export function Preview({
       </div>
       <div
         className={cn(
-          "relative overflow-hidden rounded-lg bg-background [&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:bg-transparent",
+          "relative overflow-hidden rounded-lg bg-background/80 [&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:bg-transparent",
           !expanded && "max-h-40 [&_*]:[scrollbar-width:none]"
         )}
       >
@@ -107,7 +107,7 @@ export function Preview({
           <div className="absolute inset-0 flex items-center justify-center bg-linear-to-b from-background/20 to-background">
             <button
               type="button"
-              className="h-9 rounded-lg bg-accent px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="h-9 rounded-md bg-background/80 px-4 text-sm font-medium shadow-lg shadow-black/5 ring-1 ring-foreground/10 backdrop-blur-md transition-colors outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring/50"
               onClick={() => setExpanded(true)}
             >
               View code

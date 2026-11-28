@@ -1,9 +1,10 @@
 "use client"
 
+import { useState } from "react"
+import { useReducedMotion } from "motion/react"
 import {
   ChartColumnIcon,
   CreditCardIcon,
-  DollarSignIcon,
   LayoutDashboardIcon,
   PackageIcon,
   SearchIcon,
@@ -11,18 +12,10 @@ import {
   ShoppingBagIcon,
   UsersIcon,
 } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { Bar, BarChart, Cell, CartesianGrid, XAxis } from "recharts"
 
 import { Logo } from "@/components/docs/logo"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   type ChartConfig,
   ChartContainer,
@@ -55,7 +48,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+// Active segment: a stronger neutral fill and medium weight text.
+const segment =
+  "px-3 aria-pressed:bg-foreground/10 aria-pressed:font-medium aria-pressed:text-foreground"
 
 const nav = [
   { title: "Dashboard", icon: LayoutDashboardIcon, active: true },
@@ -69,20 +66,17 @@ const nav = [
 
 const kpis = [
   {
-    icon: DollarSignIcon,
     label: "Revenue",
     value: "$84,320",
     note: "+18% from last month",
   },
   {
-    icon: ShoppingBagIcon,
     label: "Orders",
     value: "1,284",
     note: "+6% from last month",
   },
-  { icon: UsersIcon, label: "Customers", value: "892", note: "+41 this week" },
+  { label: "Customers", value: "892", note: "+41 this week" },
   {
-    icon: CreditCardIcon,
     label: "Refunds",
     value: "$1,240",
     note: "-9% from last month",
@@ -99,10 +93,11 @@ const revenue = [
 ]
 
 const config = {
-  revenue: { label: "Revenue ($k)", color: "var(--brand)" },
+  revenue: { label: "Revenue ($k)", color: "var(--brand,var(--primary))" },
 } satisfies ChartConfig
 
 type Status = "Paid" | "Pending" | "Refunded"
+type Filter = "all" | "paid" | "pending"
 
 const orders: {
   id: string
@@ -122,13 +117,22 @@ const orders: {
   { id: "#4817", customer: "Mia Garcia", total: "$550.00", status: "Paid" },
 ]
 
-const variant: Record<Status, "default" | "secondary" | "outline"> = {
-  Paid: "default",
-  Pending: "secondary",
-  Refunded: "outline",
+// Status marks are small squares: filled for paid, grey for pending, hollow
+// for refunded.
+const statusMark: Record<Status, string> = {
+  Paid: "bg-[var(--brand,var(--primary))]",
+  Pending: "bg-muted-foreground/60",
+  Refunded: "border border-muted-foreground",
 }
 
 export default function Page() {
+  const [filter, setFilter] = useState<Filter>("all")
+  const reduceMotion = useReducedMotion()
+  const visible = orders.filter(
+    (o) => filter === "all" || o.status.toLowerCase() === filter
+  )
+  const latest = revenue.length - 1
+
   return (
     <SidebarProvider peekable>
       <Sidebar collapsible="icon">
@@ -140,7 +144,9 @@ export default function Page() {
                 className="group-data-[collapsible=icon]:p-[5px]!"
                 render={<a href="#" />}
               >
-                <Logo className="size-6! shrink-0" />
+                <span className="grid size-6 shrink-0 place-items-center text-foreground">
+                  <Logo className="size-5" />
+                </span>
                 <span className="truncate text-base font-semibold">
                   Storefront
                 </span>
@@ -150,7 +156,7 @@ export default function Page() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1.5">
               {nav.map((n) => (
                 <SidebarMenuItem key={n.title}>
                   <SidebarMenuButton
@@ -169,7 +175,7 @@ export default function Page() {
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur-md">
           <SidebarTrigger render={<button />} className="-ml-1" />
           <InputGroup className="max-w-sm">
             <InputGroupAddon>
@@ -184,30 +190,56 @@ export default function Page() {
             <AvatarFallback>JD</AvatarFallback>
           </Avatar>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+          <section
+            aria-labelledby="sales-heading"
+            className="relative overflow-hidden rounded-lg border bg-card/70 p-5 backdrop-blur-md md:p-6"
+          >
+            <div className="relative">
+              <h1
+                id="sales-heading"
+                className="text-2xl font-semibold tracking-tight"
+              >
+                Sales
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Revenue, orders and customers for the last six months.
+              </p>
+            </div>
+          </section>
+
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border xl:grid-cols-4">
             {kpis.map((k) => (
-              <Card key={k.label}>
-                <CardHeader>
-                  <CardDescription className="flex items-center justify-between">
-                    {k.label}
-                    <k.icon className="size-4" />
-                  </CardDescription>
-                  <CardTitle className="text-2xl tabular-nums">
-                    {k.value}
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground">{k.note}</p>
-                </CardHeader>
-              </Card>
+              <div
+                key={k.label}
+                className="flex flex-col gap-3 bg-card p-4 md:p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-sm text-muted-foreground">{k.label}</dt>
+                </div>
+                <dd className="text-2xl font-semibold tracking-tight tabular-nums">
+                  {k.value}
+                </dd>
+                <dd className="text-xs text-muted-foreground tabular-nums">
+                  {k.note}
+                </dd>
+              </div>
             ))}
-          </div>
+          </dl>
+
           <div className="grid gap-4 xl:grid-cols-5">
-            <Card className="xl:col-span-3">
-              <CardHeader>
-                <CardTitle>Revenue</CardTitle>
-                <CardDescription>Last 6 months</CardDescription>
-              </CardHeader>
-              <CardContent>
+            <section
+              aria-labelledby="revenue-heading"
+              className="flex flex-col overflow-hidden rounded-lg border bg-card/70 backdrop-blur-md xl:col-span-3"
+            >
+              <div className="border-b p-4">
+                <h2 id="revenue-heading" className="font-semibold">
+                  Revenue
+                </h2>
+                <p className="text-sm text-muted-foreground">Last 6 months</p>
+              </div>
+              <div className="p-4">
                 <ChartContainer config={config} className="h-60 w-full">
                   <BarChart data={revenue}>
                     <CartesianGrid vertical={false} />
@@ -221,54 +253,105 @@ export default function Page() {
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Bar
                       dataKey="revenue"
-                      fill="var(--color-revenue)"
-                      radius={4}
-                    />
+                      radius={2}
+                      isAnimationActive={!reduceMotion}
+                    >
+                      {revenue.map((r, i) => (
+                        <Cell
+                          key={r.month}
+                          fill={
+                            i === latest
+                              ? "var(--color-revenue)"
+                              : "var(--chart-2)"
+                          }
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ChartContainer>
-              </CardContent>
-            </Card>
-            <Card className="xl:col-span-2">
-              <CardHeader>
-                <CardTitle>Recent orders</CardTitle>
-                <Tabs defaultValue="all">
-                  <TabsList>
-                    <TabsTrigger value="all">All</TabsTrigger>
-                    <TabsTrigger value="paid">Paid</TabsTrigger>
-                    <TabsTrigger value="pending">Pending</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="orders-heading"
+              className="flex flex-col overflow-hidden rounded-lg border bg-card/70 backdrop-blur-md xl:col-span-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+                <h2 id="orders-heading" className="font-semibold">
+                  Recent orders
+                </h2>
+                <ToggleGroup
+                  variant="outline"
+                  spacing={0}
+                  aria-label="Filter orders"
+                  value={[filter]}
+                  onValueChange={(v) => {
+                    const next = v[0] as Filter | undefined
+                    if (next) setFilter(next)
+                  }}
+                >
+                  <ToggleGroupItem value="all" className={segment}>
+                    All
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="paid" className={segment}>
+                    Paid
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="pending" className={segment}>
+                    Pending
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead className="text-muted-foreground">
+                      Customer
+                    </TableHead>
+                    <TableHead className="text-muted-foreground">
+                      Status
+                    </TableHead>
+                    <TableHead className="text-right text-muted-foreground">
+                      Total
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visible.length === 0 ? (
                     <TableRow>
-                      <TableHead>Customer</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
+                      <TableCell
+                        colSpan={3}
+                        className="h-24 text-center text-muted-foreground"
+                      >
+                        No orders match this filter.
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {orders.map((o) => (
+                  ) : (
+                    visible.map((o) => (
                       <TableRow key={o.id}>
                         <TableCell>
                           <div className="font-medium">{o.customer}</div>
-                          <div className="text-xs text-muted-foreground">
+                          <div className="text-xs text-muted-foreground tabular-nums">
                             {o.id}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={variant[o.status]}>{o.status}</Badge>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              aria-hidden
+                              className={`size-2 rounded-[2px] ${statusMark[o.status]}`}
+                            />
+                            {o.status}
+                          </span>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {o.total}
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </section>
           </div>
         </div>
       </SidebarInset>

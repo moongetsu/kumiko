@@ -4,9 +4,9 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
   if (rows.length === 0)
     return <p className="text-sm text-muted-foreground">No custom props.</p>
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-card/60 backdrop-blur-md">
       <table className="w-full text-left text-sm">
-        <thead className="bg-muted/50 text-muted-foreground">
+        <thead className="bg-muted/60 text-muted-foreground">
           <tr>
             {["Prop", "Type", "Default", "Description"].map((h) => (
               <th key={h} className="px-3 py-2 font-medium">

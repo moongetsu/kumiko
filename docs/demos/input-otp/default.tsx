@@ -4,9 +4,22 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp"
 
-export default function Demo() {
+export const controls = {
+  variant: {
+    value: "joined",
+    options: ["joined", "separate", "underline", "filled"],
+  },
+  disabled: { value: false },
+}
+
+type Props = {
+  variant?: "joined" | "separate" | "underline" | "filled"
+  disabled?: boolean
+}
+
+export default function Demo({ variant, disabled }: Props) {
   return (
-    <InputOTP maxLength={6}>
+    <InputOTP maxLength={6} variant={variant} disabled={disabled}>
       <InputOTPGroup>
         <InputOTPSlot index={0} />
         <InputOTPSlot index={1} />

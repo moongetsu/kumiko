@@ -24,7 +24,7 @@ function CommandBase({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover/75 backdrop-blur-2xl backdrop-saturate-[1.8] p-1 text-popover-foreground",
         className
       )}
       {...props}
@@ -59,7 +59,7 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
-        <Command>{children}</Command>
+        <Command className="bg-transparent backdrop-blur-none backdrop-saturate-100">{children}</Command>
       </DialogContent>
     </Dialog>
   )

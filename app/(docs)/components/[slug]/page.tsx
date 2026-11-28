@@ -4,8 +4,17 @@ import { notFound } from "next/navigation"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { ButtonLink } from "@/components/docs/button-link"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import type { ComponentEntry } from "@/lib/docs/types"
+import { cn } from "@/lib/utils"
 
 import { CodeView } from "@/components/docs/code-view"
 import { CopyPage } from "@/components/docs/copy-page"
@@ -58,18 +67,37 @@ export default async function Page({
   const i = ordered.indexOf(entry)
   const prev = ordered[i - 1]
   const next = ordered[i + 1]
+  const group = groups.find((g) => g.id === entry.group)
 
   return (
     <div className="flex justify-center gap-10 md:pl-6">
       <article className="flex w-full max-w-3xl min-w-0 flex-col gap-14 py-8">
         <Rise className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            <Link href="/components" className="hover:text-foreground">
-              Components
-            </Link>
-            <ChevronRightIcon className="mx-1 inline size-3.5" />
-            <span className="text-foreground">{entry.title}</span>
-          </p>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/components" />}>
+                  Components
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              {group && (
+                <>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink
+                      render={<Link href={`/components#${group.id}`} />}
+                    >
+                      {group.title}
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </>
+              )}
+              <BreadcrumbItem>
+                <BreadcrumbPage>{entry.title}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <h1 className="text-4xl font-semibold tracking-tight">
             {entry.title}
           </h1>
@@ -114,27 +142,51 @@ export default async function Page({
         <Section id="api-reference" title="API Reference">
           <PropsTable rows={props} />
         </Section>
-        <nav aria-label="Pagination" className="flex justify-between gap-4 border-t pt-6 text-sm">
-          {prev ? (
-            <Link href={`/components/${prev.slug}`} className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Previous</span>
-              <span className="font-medium">{prev.title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link href={`/components/${next.slug}`} className="flex flex-col items-end gap-1">
-              <span className="text-muted-foreground">Next</span>
-              <span className="font-medium">{next.title}</span>
-            </Link>
-          )}
+        <nav
+          aria-label="Pagination"
+          className="grid gap-3 border-t pt-6 text-sm sm:grid-cols-2"
+        >
+          {prev ? <PagerCard entry={prev} dir="prev" /> : <span />}
+          {next && <PagerCard entry={next} dir="next" />}
         </nav>
       </article>
       <aside className="sticky top-17 hidden h-[calc(100svh-4.25rem)] w-56 shrink-0 overflow-y-auto py-8 xl:block">
         <Toc items={sections} />
       </aside>
     </div>
+  )
+}
+
+// Bottom-of-page link to the neighbouring component and its sidebar group.
+function PagerCard({
+  entry,
+  dir,
+}: {
+  entry: ComponentEntry
+  dir: "prev" | "next"
+}) {
+  const Icon = dir === "prev" ? ChevronLeftIcon : ChevronRightIcon
+  const group = groups.find((g) => g.id === entry.group)
+  return (
+    <Link
+      href={`/components/${entry.slug}`}
+      className={cn(
+        "group flex flex-col gap-1 rounded-xl border bg-card/60 p-4 backdrop-blur-md transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out outline-none hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-card hover:shadow-lg hover:shadow-black/5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        dir === "next" && "items-end text-right sm:col-start-2"
+      )}
+    >
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        {dir === "prev" && <Icon className="size-3.5" />}
+        {dir === "prev" ? "Previous" : "Next"}
+        {group && <span aria-hidden>·</span>}
+        {group && group.title}
+        {dir === "next" && <Icon className="size-3.5" />}
+      </span>
+      <span className="font-medium">{entry.title}</span>
+      <span className="line-clamp-1 text-muted-foreground">
+        {entry.description}
+      </span>
+    </Link>
   )
 }
 

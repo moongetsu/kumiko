@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { AnimatedNav, NavItem, NavTitle } from "@/components/docs/animated-nav"
+import { AnimatedNav, NavGroup, NavItem } from "@/components/docs/animated-nav"
 import { components, groups } from "@/lib/docs/components"
 import type { Group } from "@/lib/docs/types"
 import { cn } from "@/lib/utils"
@@ -53,6 +53,24 @@ export function Sidebar() {
   const { open, setOpen } = useDocsNav()
   const pathname = usePathname()
   const active = pathname.split("/")[2]
+  const activeGroup = components.find((c) => c.slug === active)?.group
+
+  // On a component page only its group starts open; elsewhere all do.
+  // `toggled` holds the user's own open/close choices on top of that.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const isOpen = (id: string) =>
+    toggled[id] ??
+    (!activeGroup || id === activeGroup || id === "overview" || id === "guides")
+  const setGroup = (id: string, v: boolean) =>
+    setToggled((t) => ({ ...t, [id]: v }))
+
+  // Navigating into a group the user had closed (search, pager) reopens it.
+  const [lastGroup, setLastGroup] = useState(activeGroup)
+  if (activeGroup !== lastGroup) {
+    setLastGroup(activeGroup)
+    if (activeGroup && toggled[activeGroup] === false)
+      setToggled((t) => ({ ...t, [activeGroup]: true }))
+  }
 
   // Close on Escape and on any route change (browser back/forward included).
   useEffect(() => {
@@ -72,20 +90,25 @@ export function Sidebar() {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm md:hidden dark:bg-black/40"
           onClick={() => setOpen(false)}
         />
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-y-auto bg-background p-5 md:sticky md:top-17 md:z-auto md:block md:h-[calc(100svh-4.25rem)] md:w-auto md:px-0 md:py-6 md:pr-6",
+          "fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-y-auto border-r bg-background/85 p-5 backdrop-blur-2xl backdrop-saturate-150 md:sticky md:top-17 md:z-auto md:block md:h-[calc(100svh-4.25rem)] md:w-auto md:border-r-0 md:bg-transparent md:px-0 md:py-6 md:pr-6 md:backdrop-blur-none md:backdrop-saturate-100",
           open ? "block" : "hidden"
         )}
       >
         <nav aria-label="Components" className="pb-10">
           <AnimatedNav>
-            <div className="mb-6 flex flex-col">
-              <NavTitle icon={LayoutGridIcon}>Overview</NavTitle>
+            <NavGroup
+              id="overview"
+              icon={LayoutGridIcon}
+              title="Overview"
+              open={isOpen("overview")}
+              onOpenChange={(v) => setGroup("overview", v)}
+            >
               <NavItem
                 id="all"
                 active={pathname === "/components"}
@@ -102,9 +125,14 @@ export function Sidebar() {
               >
                 All components
               </NavItem>
-            </div>
-            <div className="mb-6 flex flex-col">
-              <NavTitle icon={BookOpenIcon}>Guides</NavTitle>
+            </NavGroup>
+            <NavGroup
+              id="guides"
+              icon={BookOpenIcon}
+              title="Guides"
+              open={isOpen("guides")}
+              onOpenChange={(v) => setGroup("guides", v)}
+            >
               {guides.map((g) => {
                 const current = pathname.startsWith(g.href)
                 return (
@@ -125,13 +153,20 @@ export function Sidebar() {
                   </NavItem>
                 )
               })}
-            </div>
-            {groups.map((g) => (
-              <div key={g.id} className="mb-6 flex flex-col">
-                <NavTitle icon={groupIcons[g.id]}>{g.title}</NavTitle>
-                {components
-                  .filter((c) => c.group === g.id)
-                  .map((c) => (
+            </NavGroup>
+            {groups.map((g) => {
+              const items = components.filter((c) => c.group === g.id)
+              return (
+                <NavGroup
+                  key={g.id}
+                  id={g.id}
+                  icon={groupIcons[g.id]}
+                  title={g.title}
+                  count={items.length}
+                  open={isOpen(g.id)}
+                  onOpenChange={(v) => setGroup(g.id, v)}
+                >
+                  {items.map((c) => (
                     <NavItem
                       key={c.slug}
                       id={c.slug}
@@ -148,8 +183,9 @@ export function Sidebar() {
                       {c.title}
                     </NavItem>
                   ))}
-              </div>
-            ))}
+                </NavGroup>
+              )
+            })}
           </AnimatedNav>
         </nav>
       </aside>

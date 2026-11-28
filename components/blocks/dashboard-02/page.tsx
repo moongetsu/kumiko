@@ -1,5 +1,7 @@
 "use client"
 
+import { useState } from "react"
+import { useReducedMotion } from "motion/react"
 import {
   ArrowDownRightIcon,
   ArrowUpRightIcon,
@@ -11,16 +13,7 @@ import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 
 import { Logo } from "@/components/docs/logo"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   type ChartConfig,
   ChartContainer,
@@ -34,13 +27,6 @@ import {
 } from "@/components/ui/input-group"
 import { Progress } from "@/components/ui/progress"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
   Table,
   TableBody,
   TableCell,
@@ -48,7 +34,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+// Active segment: a stronger neutral fill and medium weight text.
+const segment =
+  "aria-pressed:bg-foreground/10 aria-pressed:font-medium aria-pressed:text-foreground"
 
 const stats = [
   { label: "Visitors", value: "48,210", delta: 12.4 },
@@ -56,6 +46,15 @@ const stats = [
   { label: "Bounce rate", value: "38.2%", delta: -2.6 },
   { label: "Avg. session", value: "4m 12s", delta: -1.3 },
 ]
+
+const ranges = [
+  { value: "7d", short: "7D", long: "Last 7 days" },
+  { value: "30d", short: "30D", long: "Last 30 days" },
+  { value: "90d", short: "90D", long: "Last 90 days" },
+] as const
+
+type Range = (typeof ranges)[number]["value"]
+type Metric = "visitors" | "returning"
 
 const traffic = [
   { day: "Mon", visitors: 4200, returning: 1800 },
@@ -68,8 +67,8 @@ const traffic = [
 ]
 
 const config = {
-  visitors: { label: "Visitors", color: "var(--brand)" },
-  returning: { label: "Returning", color: "var(--chart-3)" },
+  visitors: { label: "Visitors", color: "var(--brand,var(--primary))" },
+  returning: { label: "Returning", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
 const pages = [
@@ -80,7 +79,20 @@ const pages = [
   { path: "/login", views: 11800, share: 24 },
 ]
 
-const signups = [
+type Plan = "Enterprise" | "Team" | "Starter"
+
+const planDot: Record<Plan, string> = {
+  Enterprise: "bg-[var(--brand,var(--primary))]",
+  Team: "bg-foreground",
+  Starter: "bg-muted-foreground/50",
+}
+
+const signups: {
+  name: string
+  email: string
+  plan: Plan
+  source: string
+}[] = [
   {
     name: "Olivia Martin",
     email: "olivia@acme.io",
@@ -110,21 +122,27 @@ const signups = [
 const nav = ["Overview", "Reports", "Audience", "Funnels", "Settings"]
 
 export default function Page() {
+  const [range, setRange] = useState<Range>("7d")
+  const [metric, setMetric] = useState<Metric>("visitors")
+  const reduceMotion = useReducedMotion()
+
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="sticky top-0 z-10 border-b bg-background">
+      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-md">
         <div className="flex h-14 items-center gap-4 px-4 md:px-6">
-          <a href="#" className="flex items-center gap-2 font-semibold">
-            <Logo className="size-6" />
+          <a href="#" className="flex items-center gap-2.5 font-semibold">
+            <span className="grid size-7 place-items-center text-foreground">
+              <Logo className="size-5" />
+            </span>
             <span className="hidden sm:inline">SwiftlyLabs</span>
           </a>
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden h-full md:flex">
             {nav.map((n, i) => (
               <a
                 key={n}
                 href="#"
                 aria-current={i === 0 ? "page" : undefined}
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+                className="relative flex items-center px-3 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-foreground"
               >
                 {n}
               </a>
@@ -137,8 +155,17 @@ export default function Page() {
               </InputGroupAddon>
               <InputGroupInput placeholder="Search..." aria-label="Search" />
             </InputGroup>
-            <Button variant="ghost" size="icon" aria-label="Notifications">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Notifications"
+              className="relative"
+            >
               <BellIcon />
+              <span
+                aria-hidden
+                className="absolute top-2 right-2 size-1.5 rounded-[1px] bg-[var(--brand,var(--primary))]"
+              />
             </Button>
             <Avatar className="size-8">
               <AvatarFallback>JD</AvatarFallback>
@@ -148,70 +175,116 @@ export default function Page() {
       </header>
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-            <p className="text-sm text-muted-foreground">
-              How people find and use your product.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Select defaultValue="Last 7 days">
-              <SelectTrigger aria-label="Range" className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["Last 7 days", "Last 30 days", "Last 90 days"].map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
+        <section
+          aria-labelledby="analytics-heading"
+          className="relative overflow-hidden rounded-lg border bg-card/70 p-5 backdrop-blur-md md:p-6"
+        >
+          <div className="relative flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1
+                id="analytics-heading"
+                className="text-2xl font-semibold tracking-tight"
+              >
+                Analytics
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                How people find and use your product.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ToggleGroup
+                variant="outline"
+                spacing={0}
+                aria-label="Date range"
+                value={[range]}
+                onValueChange={(v) => {
+                  const next = v[0] as Range | undefined
+                  if (next) setRange(next)
+                }}
+              >
+                {ranges.map((r) => (
+                  <ToggleGroupItem
+                    key={r.value}
+                    value={r.value}
+                    aria-label={r.long}
+                    className={`px-3 tabular-nums ${segment}`}
+                  >
+                    {r.short}
+                  </ToggleGroupItem>
                 ))}
-              </SelectContent>
-            </Select>
-            <Button variant="outline">
-              <DownloadIcon />
-              Export
-            </Button>
+              </ToggleGroup>
+              <Button>
+                <DownloadIcon />
+                Export
+              </Button>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border xl:grid-cols-4">
           {stats.map((s) => {
             const up = s.delta > 0
             return (
-              <Card key={s.label}>
-                <CardHeader>
-                  <CardDescription>{s.label}</CardDescription>
-                  <CardTitle className="text-2xl tabular-nums">
-                    {s.value}
-                  </CardTitle>
-                  <CardAction>
-                    <Badge variant="outline" className="gap-1">
-                      {up ? <ArrowUpRightIcon /> : <ArrowDownRightIcon />}
-                      {Math.abs(s.delta)}%
-                    </Badge>
-                  </CardAction>
-                </CardHeader>
-              </Card>
+              <div
+                key={s.label}
+                className="flex flex-col gap-3 bg-card p-4 md:p-5"
+              >
+                <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                <dd className="text-2xl font-semibold tracking-tight tabular-nums">
+                  {s.value}
+                </dd>
+                <dd className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                  {up ? (
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden />
+                  ) : (
+                    <ArrowDownRightIcon className="size-3.5" aria-hidden />
+                  )}
+                  <span>
+                    {up ? "+" : "−"}
+                    {Math.abs(s.delta)}% vs previous period
+                  </span>
+                </dd>
+              </div>
             )
           })}
-        </div>
+        </dl>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Traffic</CardTitle>
-              <CardDescription>Visitors per day this week</CardDescription>
-              <CardAction>
-                <Tabs defaultValue="visitors">
-                  <TabsList>
-                    <TabsTrigger value="visitors">Visitors</TabsTrigger>
-                    <TabsTrigger value="returning">Returning</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
+          <section
+            aria-labelledby="traffic-heading"
+            className="flex flex-col overflow-hidden rounded-lg border bg-card/70 backdrop-blur-md lg:col-span-2"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b p-4">
+              <div>
+                <h2 id="traffic-heading" className="font-semibold">
+                  Traffic
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Visitors per day this week
+                </p>
+              </div>
+              <ToggleGroup
+                variant="outline"
+                spacing={0}
+                aria-label="Chart series"
+                value={[metric]}
+                onValueChange={(v) => {
+                  const next = v[0] as Metric | undefined
+                  if (next) setMetric(next)
+                }}
+              >
+                <ToggleGroupItem value="visitors" className={`px-3 ${segment}`}>
+                  Visitors
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="returning"
+                  className={`px-3 ${segment}`}
+                >
+                  Returning
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            <div className="p-4">
               <ChartContainer config={config} className="h-64 w-full">
                 <AreaChart data={traffic}>
                   <defs>
@@ -225,12 +298,12 @@ export default function Page() {
                       <stop
                         offset="5%"
                         stopColor="var(--color-visitors)"
-                        stopOpacity={0.35}
+                        stopOpacity={0.3}
                       />
                       <stop
                         offset="95%"
                         stopColor="var(--color-visitors)"
-                        stopOpacity={0.02}
+                        stopOpacity={0}
                       />
                     </linearGradient>
                   </defs>
@@ -250,75 +323,112 @@ export default function Page() {
                     dataKey="returning"
                     type="monotone"
                     stroke="var(--color-returning)"
+                    strokeOpacity={metric === "returning" ? 1 : 0.4}
                     fill="var(--color-returning)"
-                    fillOpacity={0.1}
+                    fillOpacity={metric === "returning" ? 0.12 : 0.03}
+                    isAnimationActive={!reduceMotion}
                   />
                   <Area
                     dataKey="visitors"
                     type="monotone"
                     stroke="var(--color-visitors)"
+                    strokeWidth={2}
+                    strokeOpacity={metric === "visitors" ? 1 : 0.4}
                     fill="url(#fill-visitors)"
+                    fillOpacity={metric === "visitors" ? 1 : 0.3}
+                    isAnimationActive={!reduceMotion}
                   />
                 </AreaChart>
               </ChartContainer>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Top pages</CardTitle>
-              <CardDescription>Most visited this week</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+          <section
+            aria-labelledby="pages-heading"
+            className="flex flex-col overflow-hidden rounded-lg border bg-card/70 backdrop-blur-md"
+          >
+            <div className="border-b p-4">
+              <h2 id="pages-heading" className="font-semibold">
+                Top pages
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Most visited this week
+              </p>
+            </div>
+            <ul className="divide-y">
               {pages.map((p) => (
-                <div key={p.path} className="flex flex-col gap-1.5">
+                <li key={p.path} className="flex flex-col gap-2 px-4 py-3">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate font-mono text-xs">{p.path}</span>
                     <span className="text-muted-foreground tabular-nums">
                       {p.views.toLocaleString()}
                     </span>
                   </div>
-                  <Progress value={p.share} className="h-1.5" />
-                </div>
+                  <Progress
+                    value={p.share}
+                    aria-label={`${p.path} share of top page views`}
+                    className="gap-0"
+                  />
+                </li>
               ))}
-            </CardContent>
-          </Card>
+            </ul>
+          </section>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent sign-ups</CardTitle>
-            <CardDescription>New accounts from the last 7 days</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden sm:table-cell">Email</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead className="text-right">Source</TableHead>
+        <section
+          aria-labelledby="signups-heading"
+          className="overflow-hidden rounded-lg border bg-card/70 backdrop-blur-md"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+            <div>
+              <h2 id="signups-heading" className="font-semibold">
+                Recent sign-ups
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                New accounts from the last 7 days
+              </p>
+            </div>
+            <Button variant="outline" size="sm">
+              View all
+            </Button>
+          </div>
+          <Table>
+            <TableHeader className="bg-muted/50">
+              <TableRow>
+                <TableHead className="text-muted-foreground">Name</TableHead>
+                <TableHead className="hidden text-muted-foreground sm:table-cell">
+                  Email
+                </TableHead>
+                <TableHead className="text-muted-foreground">Plan</TableHead>
+                <TableHead className="text-right text-muted-foreground">
+                  Source
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {signups.map((s) => (
+                <TableRow key={s.email}>
+                  <TableCell className="font-medium">{s.name}</TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {s.email}
+                  </TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className={`size-2 rounded-[2px] ${planDot[s.plan]}`}
+                      />
+                      {s.plan}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    {s.source}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {signups.map((s) => (
-                  <TableRow key={s.email}>
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {s.email}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{s.plan}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
-                      {s.source}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
       </main>
     </div>
   )
