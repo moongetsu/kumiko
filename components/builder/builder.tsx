@@ -13,13 +13,16 @@ import {
   LinkIcon,
   MonitorIcon,
   MoveHorizontalIcon,
+  PanelLeftIcon,
   PlugIcon,
   Redo2Icon,
   RulerIcon,
+  SlidersHorizontalIcon,
   SmartphoneIcon,
   TabletIcon,
   TriangleAlertIcon,
   Undo2Icon,
+  XIcon,
 } from "lucide-react"
 
 import type { DragData, FromFrame, ToFrame } from "@/components/builder/frame"
@@ -286,15 +289,18 @@ export function Builder({ catalog }: { catalog: Catalog }) {
   const scale = fluid || !stage.w ? 1 : Math.min(1, (stage.w - pad * 2) / width)
   const height = (stage.h - pad * 2) / scale
 
+  const [leftOpen, setLeftOpen] = useState(false)
+  const [inspectorOpen, setInspectorOpen] = useState(false)
+
   return (
     <div className="flex h-svh flex-col overflow-hidden">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+      <header className="flex h-14 shrink-0 items-center gap-2 overflow-x-auto border-b px-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
           <Logo className="size-6" />
           <span className="max-sm:hidden">Kumiko</span>
         </Link>
         <span aria-hidden className="text-muted-foreground">/</span>
-        <h1 className="text-sm font-medium">Builder</h1>
+        <h1 className="shrink-0 text-sm font-medium">Builder</h1>
 
         <div className="ml-4 flex items-center gap-1 max-md:hidden">
           <Tip label="Undo" keys={["Ctrl", "Z"]}>
@@ -309,7 +315,7 @@ export function Builder({ catalog }: { catalog: Catalog }) {
           </Tip>
         </div>
 
-        <div className="mx-auto flex items-center gap-2">
+        <div className="mx-auto flex items-center gap-2 max-sm:hidden">
           <ToggleGroup
             variant="outline"
             size="sm"
@@ -338,7 +344,19 @@ export function Builder({ catalog }: { catalog: Catalog }) {
           )}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
+          <Tip label="Inspector">
+            <Button
+              variant={inspectorOpen ? "secondary" : "ghost"}
+              size="icon-sm"
+              aria-label="Toggle inspector"
+              aria-pressed={inspectorOpen}
+              className="lg:hidden"
+              onClick={() => setInspectorOpen((o) => !o)}
+            >
+              <SlidersHorizontalIcon />
+            </Button>
+          </Tip>
           <Label className="mr-2 gap-2 text-sm max-lg:hidden">
             <Switch checked={preview} onCheckedChange={setPreview} />
             Interact
@@ -413,10 +431,29 @@ export function Builder({ catalog }: { catalog: Catalog }) {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <Tabs orientation="vertical" value={tab} onValueChange={(v) => setTab(String(v))} className="min-h-0 shrink-0 gap-0 border-r">
+      <div className="relative flex min-h-0 flex-1">
+        <Tabs
+          orientation="vertical"
+          value={tab}
+          onValueChange={(v) => {
+            setTab(String(v))
+            setLeftOpen(true)
+          }}
+          className="min-h-0 shrink-0 gap-0 border-r"
+        >
           <div className="flex h-full w-12 flex-col items-center justify-between border-r py-2">
             <TabsList variant="line" className="h-auto w-full justify-start gap-1 px-1.5">
+              <Tip label={leftOpen ? "Hide panel" : "Show panel"} side="right">
+                <Button
+                  variant={leftOpen ? "secondary" : "ghost"}
+                  size="icon"
+                  aria-label={leftOpen ? "Hide panel" : "Show panel"}
+                  className="size-9 md:hidden"
+                  onClick={() => setLeftOpen((o) => !o)}
+                >
+                  <PanelLeftIcon />
+                </Button>
+              </Tip>
               {[
                 { id: "components", label: "Components", Icon: BlocksIcon },
                 { id: "layers", label: "Layers", Icon: LayersIcon },
@@ -434,10 +471,16 @@ export function Builder({ catalog }: { catalog: Catalog }) {
               </Button>
             </Tip>
           </div>
-          <TabsContent value="components" className={PANEL}>
+          <TabsContent
+            value="components"
+            className={`${PANEL} ${leftOpen ? "max-md:absolute max-md:inset-y-0 max-md:left-12 max-md:z-20 max-md:border-r max-md:bg-background max-md:shadow-lg" : "max-md:hidden"}`}
+          >
             <Palette catalog={catalog} onAdd={add} />
           </TabsContent>
-          <TabsContent value="layers" className={PANEL}>
+          <TabsContent
+            value="layers"
+            className={`${PANEL} ${leftOpen ? "max-md:absolute max-md:inset-y-0 max-md:left-12 max-md:z-20 max-md:border-r max-md:bg-background max-md:shadow-lg" : "max-md:hidden"}`}
+          >
             <Layers tree={tree} selected={selected} onSelect={setPicked} onMove={place} />
           </TabsContent>
         </Tabs>
@@ -479,7 +522,18 @@ export function Builder({ catalog }: { catalog: Catalog }) {
           </div>
         </main>
 
-        <aside className="flex w-72 shrink-0 flex-col border-l max-lg:hidden" aria-label="Inspector">
+        <aside
+          className={`flex w-72 shrink-0 flex-col border-l bg-background ${inspectorOpen ? "max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-20 max-lg:shadow-lg" : "max-lg:hidden"}`}
+          aria-label="Inspector"
+        >
+          {inspectorOpen && (
+            <div className="flex items-center justify-between border-b px-3 py-2 lg:hidden">
+              <span className="text-xs font-medium text-muted-foreground">Inspector</span>
+              <Button variant="ghost" size="icon-sm" aria-label="Close inspector" onClick={() => setInspectorOpen(false)}>
+                <XIcon />
+              </Button>
+            </div>
+          )}
           <Inspector
             key={node.id}
             node={node}
