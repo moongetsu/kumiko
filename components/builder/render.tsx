@@ -49,7 +49,12 @@ function load(m: string): Promise<Mod> {
 }
 
 function pick(m: string, mod: Mod, name: string) {
-  const C = mod[name] ?? (m === ICONS ? mod[name.replace(/^Lucide|Icon$/g, "")] : undefined)
+  const iconName = m === ICONS ? name.replace(/^Lucide|Icon$/g, "") : undefined
+  const C = Object.hasOwn(mod, name)
+    ? mod[name]
+    : iconName && Object.hasOwn(mod, iconName)
+      ? mod[iconName]
+      : undefined
   if (!C) throw new Error(`${name} is not exported by ${m}`)
   return C as ComponentType<Record<string, unknown>>
 }
