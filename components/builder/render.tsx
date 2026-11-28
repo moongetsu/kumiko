@@ -37,7 +37,12 @@ function load(m: string): Promise<Mod> {
           : isSafeModule(m)
             ? import(`@/components/ui/${m.slice(UI.length)}`)
             : Promise.reject(new Error(`Unknown module ${m}`))
-    ).then((mod: Mod) => (loaded.set(m, mod), mod))
+    )
+      .then((mod: Mod) => (loaded.set(m, mod), mod))
+      .catch((err) => {
+        pending.delete(m)
+        throw err
+      })
     pending.set(m, p)
   }
   return p
